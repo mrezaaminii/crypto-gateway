@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -11,33 +12,45 @@ import (
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
+	"github.com/joho/godotenv"
+	"github.com/mrezaaminii/crypto-gateway/internal/infrastructure/postgres"
 )
 
 const migrationDir = "migrations"
 
 func main() {
+
+	if err := godotenv.Load(); err != nil && !os.IsNotExist(err) {
+		exit(err)
+	}
+
 	if len(os.Args) < 2 {
 		usage()
 	}
 
 	switch os.Args[1] {
-	case "create" : {
-		if len(os.Args) < 3 {
-			usage()
+	case "init":
+		initialize()
+	case "create":
+		{
+			if len(os.Args) < 3 {
+				usage()
+			}
+			create(os.Args[2])
 		}
-		create(os.Args[2])
-	}
-	case "up", "down", "refresh" : 
+	case "up", "down", "refresh":
 		run(os.Args[1])
-	case "force": {
-	if len(os.Args) < 3 {
+	case "force":
+		{
+			if len(os.Args) < 3 {
+				usage()
+			}
+			force(os.Args[2])
+		}
+	default:
+		{
 			usage()
 		}
-		force(os.Args[2])
-}
-default: {
-	usage()
-}
 	}
 }
 
@@ -65,15 +78,16 @@ func run(command string) {
 
 	var err error
 	switch command {
-		case "up":
-			err = m.Up()
-		case "down" : 
-			err = m.Steps(-1)
-		case "refresh": {
+	case "up":
+		err = m.Up()
+	case "down":
+		err = m.Steps(-1)
+	case "refresh":
+		{
 			err = m.Down()
-				if err == nil || errors.Is(err, migrate.ErrNoChange) {
-					err = m.Up()
-				}
+			if err == nil || errors.Is(err, migrate.ErrNoChange) {
+				err = m.Up()
+			}
 		}
 	}
 
@@ -87,6 +101,29 @@ func run(command string) {
 	}
 
 	fmt.Println("Done: ", command)
+}
+
+func initialize() {
+	databaseURL := os.Getenv("DATABASE_URL")
+
+	if databaseURL == "" {
+		exit(errors.New("DATABASE_URL is not set"))
+	}
+
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		30*time.Second,
+	)
+
+	err := postgres.Initialize(ctx, databaseURL)
+
+	cancel()
+
+	if err != nil {
+		exit(err)
+	}
+
+	run("up")
 }
 
 func force(v string) {
@@ -125,6 +162,7 @@ func newMigrate() *migrate.Migrate {
 func usage() {
 	fmt.Println(`Usage: 
 	go run ./cmd/migrate create <name>
+	go run ./cmd/migrate init
 	go run ./cmd/migrate up
 	go run ./cmd/migrate down
 	go run ./cmd/migrate refresh
