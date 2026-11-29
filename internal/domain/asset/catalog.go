@@ -18,7 +18,7 @@ func NewCatalog(assets ...Asset) (*Catalog, error) {
 			return nil, fmt.Errorf("duplicate asset id %q", asset.ID)
 		}
 		c.assets[asset.ID] = asset
-	} 
+	}
 
 	return c, nil
 }

@@ -13,8 +13,8 @@ type GetBalance struct {
 }
 
 type BalanceResult struct {
-	Asset asset.Asset
-	Amount asset.Amount
+	Asset   asset.Asset
+	Amount  asset.Amount
 	Address string
 }
 
