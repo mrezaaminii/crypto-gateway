@@ -6,10 +6,15 @@ CREATE TABLE assets (
     contract TEXT,
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT assets_network_fk
+        FOREIGN KEY (network)
+        REFERENCES networks (id)
+        ON DELETE RESTRICT
 );
 
-CREATE UNIQUE INDEX assets_network_contract_uniq 
+CREATE UNIQUE INDEX assets_network_contract_uniq
     ON assets (network, contract)
     WHERE contract IS NOT NULL;
 
