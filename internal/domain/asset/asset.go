@@ -5,11 +5,12 @@ import "strings"
 type Network string
 
 type Asset struct {
-	ID       string
-	Symbol   string
-	Network  Network
-	Decimals int
-	Contract string
+    ID       string
+    Symbol   string
+    Network  Network
+    Decimals int
+    Contract string
+    Enabled  bool
 }
 
 const (
@@ -17,10 +18,6 @@ const (
 	Ethereum Network = "ethereum"
 )
 
-func (asset *Asset) IsNative() bool {
-	if strings.TrimSpace(asset.Contract) != "" {
-		return false
-	}
-
-	return true
+func (a Asset) IsNative() bool {
+    return strings.TrimSpace(a.Contract) == ""
 }
