@@ -5,12 +5,12 @@ import "strings"
 type Network string
 
 type Asset struct {
-    ID       string
-    Symbol   string
-    Network  Network
-    Decimals int
-    Contract string
-    Enabled  bool
+	ID       string
+	Symbol   string
+	Network  Network
+	Decimals int
+	Contract string
+	Enabled  bool
 }
 
 const (
@@ -19,5 +19,5 @@ const (
 )
 
 func (a Asset) IsNative() bool {
-    return strings.TrimSpace(a.Contract) == ""
+	return strings.TrimSpace(a.Contract) == ""
 }
