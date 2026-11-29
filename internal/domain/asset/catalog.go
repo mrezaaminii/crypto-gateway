@@ -1,11 +1,8 @@
 package asset
 
 import (
-	"errors"
 	"fmt"
 )
-
-var ErrUnknownAsset = errors.New("unknown asset")
 
 type Catalog struct {
 	assets map[string]Asset
