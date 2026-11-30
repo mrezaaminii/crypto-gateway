@@ -23,4 +23,5 @@ type Chain interface {
 	Balance(ctx context.Context, a asset.Asset, address string) (asset.Amount, error)
 	EstimateFee(ctx context.Context, req TransferRequest) (Fee, error)
 	Transfer(ctx context.Context, req TransferRequest) (txHash string, err error)
+	Close()
 }

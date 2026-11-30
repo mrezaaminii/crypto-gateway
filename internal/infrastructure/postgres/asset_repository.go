@@ -37,7 +37,7 @@ func (r *AssetRepository) Get(
     `, id).Scan(
 		&a.ID,
 		&a.Symbol,
-		&a.Network,
+		&a.NetworkID,
 		&a.Decimals,
 		&a.Contract,
 		&a.Enabled,

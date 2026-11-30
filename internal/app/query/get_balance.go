@@ -8,7 +8,7 @@ import (
 )
 
 type GetBalance struct {
-	AssetID string
+	AssetID int64
 	Address string
 }
 
@@ -19,21 +19,27 @@ type BalanceResult struct {
 }
 
 type GetBalanceHandler struct {
-	assets *asset.Catalog
+	assets asset.Repository
 	chains *chain.Registry
 }
 
-func NewGetBalanceHandler(assets *asset.Catalog, chains *chain.Registry) *GetBalanceHandler {
-	return &GetBalanceHandler{assets: assets, chains: chains}
+func NewGetBalanceHandler(
+	assets asset.Repository,
+	chains *chain.Registry,
+) *GetBalanceHandler {
+	return &GetBalanceHandler{
+		assets: assets,
+		chains: chains,
+	}
 }
 
 func (h *GetBalanceHandler) Handle(ctx context.Context, q GetBalance) (BalanceResult, error) {
-	a, err := h.assets.Get(q.AssetID)
+	a, err := h.assets.GetByID(ctx, q.AssetID)
 
 	if err != nil {
 		return BalanceResult{}, err
 	}
-	c, err := h.chains.For(a.Network)
+	c, err := h.chains.For(a.NetworkID)
 
 	if err != nil {
 		return BalanceResult{}, err

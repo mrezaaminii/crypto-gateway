@@ -5,8 +5,12 @@ import (
 	"errors"
 )
 
-var ErrUnknownAsset = errors.New("unknown asset")
+var (
+	ErrUnknownAsset  = errors.New("unknown asset")
+	ErrDisabledAsset = errors.New("asset is disabled")
+)
 
-type Repositry interface {
-	Get(ctx context.Context, id string) (Asset, error)
+type Repository interface {
+	GetByID(ctx context.Context, id int64) (Asset, error)
+	GetBySlug(ctx context.Context, slug string) (Asset, error)
 }

@@ -1,7 +1,8 @@
 package network
 
 type Network struct {
-	ID                    string
+	ID                    int64
+	Slug                  string
 	Name                  string
 	Family                string
 	ChainID               *int64
