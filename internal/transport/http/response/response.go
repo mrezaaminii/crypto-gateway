@@ -2,18 +2,40 @@ package response
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 )
 
-func WriteJSON(w http.ResponseWriter, status int, data any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-
-	_ = json.NewEncoder(w).Encode(data)
+type ErrorResponse struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
 }
 
-func WriteError(w http.ResponseWriter, status int, message string) {
-	WriteJSON(w, status, map[string]string{
-		"message": message,
+func WriteJSON(
+	w http.ResponseWriter,
+	status int,
+	data any,
+) {
+	w.Header().Set(
+		"Content-Type",
+		"application/json",
+	)
+
+	w.WriteHeader(status)
+
+	if err := json.NewEncoder(w).Encode(data); err != nil {
+		log.Printf("Failed to encode response: %v", err)
+	}
+}
+
+func WriteError(
+	w http.ResponseWriter,
+	status int,
+	code string,
+	message string,
+) {
+	WriteJSON(w, status, ErrorResponse{
+		Code:    code,
+		Message: message,
 	})
 }
