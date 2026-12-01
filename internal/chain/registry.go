@@ -3,29 +3,32 @@ package chain
 import (
 	"errors"
 	"fmt"
-
-	"github.com/mrezaaminii/crypto-gateway/internal/domain/asset"
 )
 
-var ErrUnsupportedNetwork = errors.New("Unsupported network!")
+var ErrUnsupportedNetwork = errors.New("unsupported network")
 
 type Registry struct {
-	chains map[asset.Network]Chain
+	chains map[int64]Chain
 }
 
 func NewRegistry() *Registry {
-	return &Registry{chains: map[asset.Network]Chain{}}
+	return &Registry{
+		chains: make(map[int64]Chain),
+	}
 }
 
-func (r *Registry) Register(n asset.Network, c Chain) {
-	r.chains[n] = c
+func (r *Registry) Register(networkID int64, c Chain) {
+	r.chains[networkID] = c
 }
 
-func (r *Registry) For(n asset.Network) (Chain, error) {
-	chain, ok := r.chains[n]
+func (r *Registry) For(networkID int64) (Chain, error) {
+	c, ok := r.chains[networkID]
+
 	if !ok {
-		return nil, fmt.Errorf("%w: %q", ErrUnsupportedNetwork, n)
+		return nil, fmt.Errorf(
+			"%w: %d", ErrUnsupportedNetwork, networkID,
+		)
 	}
 
-	return chain, nil
+	return c, nil
 }

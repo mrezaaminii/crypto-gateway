@@ -95,3 +95,7 @@ func (a *Adapter) tokenBalance(ctx context.Context, as asset.Asset, owner common
 
 	return asset.NewAmount(new(big.Int).SetBytes(out)), nil
 }
+
+func (a *Adapter) ChainID(ctx context.Context) (*big.Int, error) {
+	return a.client.ChainID(ctx)
+}

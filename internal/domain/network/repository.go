@@ -5,8 +5,13 @@ import (
 	"errors"
 )
 
-var ErrUnknownNetwork = errors.New("unknown network")
+var (
+	ErrUnknownNetwork  = errors.New("unknown network")
+	ErrDisabledNetwork = errors.New("network is disabled")
+)
 
-type Repositry interface {
-	Get(ctx context.Context, id string) (Network, error)
+type Repository interface {
+	GetByID(ctx context.Context, id int64) (Network, error)
+	GetBySlug(ctx context.Context, slug string) (Network, error)
+	GetEnabled(ctx context.Context) ([]Network, error)
 }

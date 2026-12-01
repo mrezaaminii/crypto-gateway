@@ -1,5 +1,6 @@
 CREATE TABLE networks (
-    id TEXT PRIMARY KEY,
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    slug TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL,
     family TEXT NOT NULL,
     chain_id BIGINT,
@@ -8,12 +9,5 @@ CREATE TABLE networks (
         CHECK (required_confirmations > 0),
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    CHECK (chain_id IS NULL OR chain_id > 0),
-    CHECK (family <> 'evm' OR chain_id IS NOT NULL)
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
-CREATE UNIQUE INDEX networks_evm_chain_id_uniq
-    ON networks (chain_id)
-    WHERE family = 'evm';
