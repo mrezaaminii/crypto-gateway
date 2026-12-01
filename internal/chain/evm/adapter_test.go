@@ -48,7 +48,7 @@ func TestBalance_Native(t *testing.T) {
 		Contract:  "",
 		Enabled:   true,
 	}
-	
+
 	amount, err := a.Balance(ctx, eth, sepoliaNativeTestAddress)
 
 	if err != nil {

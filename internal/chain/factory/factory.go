@@ -33,7 +33,7 @@ func newEVM(
 ) (chain.Chain, error) {
 	if n.ChainID == nil {
 		return nil, fmt.Errorf(
-			"missing chain ID for network %s", n.ID,
+			"missing chain ID for network %s", n.Slug,
 		)
 	}
 
@@ -54,7 +54,7 @@ func newEVM(
 		adapter.Close()
 
 		return nil, fmt.Errorf(
-			"RPC chain ID mismatch for network %s", n.ID,
+			"RPC chain ID mismatch for network %s", n.Slug,
 		)
 	}
 

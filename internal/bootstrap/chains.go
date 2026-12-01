@@ -53,7 +53,7 @@ func InitializeChains(
 			cleanup()
 
 			return nil, nil, fmt.Errorf(
-				"initialize network %s: %w", n.ID, err,
+				"initialize network %s: %w", n.Slug, err,
 			)
 		}
 
