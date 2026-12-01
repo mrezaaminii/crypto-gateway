@@ -39,8 +39,16 @@ func newTestAdapter(t *testing.T) (*Adapter, context.Context) {
 func TestBalance_Native(t *testing.T) {
 	a, ctx := newTestAdapter(t)
 
-	eth := asset.Asset{ID: "ETH", Symbol: "ETH", Network: asset.Ethereum, Decimals: 18, Contract: ""}
-
+	eth := asset.Asset{
+		ID:        1,
+		Slug:      "eth-sepolia",
+		Symbol:    "ETH",
+		NetworkID: 1,
+		Decimals:  18,
+		Contract:  "",
+		Enabled:   true,
+	}
+	
 	amount, err := a.Balance(ctx, eth, sepoliaNativeTestAddress)
 
 	if err != nil {
@@ -57,8 +65,15 @@ func TestBalance_Native(t *testing.T) {
 func TestBalance_Token(t *testing.T) {
 	a, ctx := newTestAdapter(t)
 
-	usdc := asset.Asset{ID: "USDC_SEPOLIA", Symbol: "USDC", Network: asset.Ethereum, Decimals: 6, Contract: sepoliaUSDC}
-
+	usdc := asset.Asset{
+		ID:        2,
+		Slug:      "usdc-sepolia",
+		Symbol:    "USDC",
+		NetworkID: 1,
+		Decimals:  6,
+		Contract:  sepoliaUSDC,
+		Enabled:   true,
+	}
 	amount, err := a.Balance(ctx, usdc, sepoliaTokenTestAddress)
 
 	if err != nil {
