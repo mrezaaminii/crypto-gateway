@@ -1,15 +1,11 @@
 package handler
 
 import (
-	"errors"
-	"log"
 	"net/http"
 	"strconv"
 	"strings"
 
 	"github.com/mrezaaminii/crypto-gateway/internal/app/query"
-	"github.com/mrezaaminii/crypto-gateway/internal/domain/asset"
-	"github.com/mrezaaminii/crypto-gateway/internal/domain/network"
 	"github.com/mrezaaminii/crypto-gateway/internal/transport/http/response"
 )
 
@@ -39,6 +35,7 @@ func (h *BalanceHandler) GetBalance(
 		response.WriteError(
 			w,
 			http.StatusBadRequest,
+			"INVALID_ASSET_ID",
 			"Invalid asset_id",
 		)
 		return
@@ -52,6 +49,7 @@ func (h *BalanceHandler) GetBalance(
 		response.WriteError(
 			w,
 			http.StatusBadRequest,
+			"ADDRESS_REQUIRED",
 			"Address is required",
 		)
 		return
@@ -66,38 +64,7 @@ func (h *BalanceHandler) GetBalance(
 	)
 
 	if err != nil {
-		switch {
-		case errors.Is(err, asset.ErrUnknownAsset):
-			response.WriteError(
-				w,
-				http.StatusNotFound,
-				"Asset not found",
-			)
-
-		case errors.Is(err, asset.ErrDisabledAsset):
-			response.WriteError(
-				w,
-				http.StatusConflict,
-				"Asset is disabled",
-			)
-
-		case errors.Is(err, network.ErrDisabledNetwork):
-			response.WriteError(
-				w,
-				http.StatusConflict,
-				"Network is disabled",
-			)
-
-		default:
-			log.Printf("Get balance failed: %v", err)
-
-			response.WriteError(
-				w,
-				http.StatusInternalServerError,
-				"Failed to retrieve balance",
-			)
-		}
-
+		response.HandleError(w, err)
 		return
 	}
 

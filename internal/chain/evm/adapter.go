@@ -43,7 +43,11 @@ func (a *Adapter) Close() {
 
 func (a *Adapter) Balance(ctx context.Context, as asset.Asset, address string) (asset.Amount, error) {
 	if !common.IsHexAddress(address) {
-		return asset.Amount{}, ErrInvalidAddress
+		return asset.Amount{}, fmt.Errorf(
+			"%w: %s",
+			chain.ErrInvalidAddress,
+			address,
+		)
 	}
 
 	owner := common.HexToAddress(address)
