@@ -10,6 +10,8 @@ import (
 	"github.com/mrezaaminii/crypto-gateway/internal/domain/network"
 )
 
+var _ network.Repository = (*NetworkRepository)(nil)
+
 type NetworkRepository struct {
 	pool *pgxpool.Pool
 }
@@ -18,9 +20,9 @@ func NewNetworkRepository(pool *pgxpool.Pool) *NetworkRepository {
 	return &NetworkRepository{pool: pool}
 }
 
-func (r *NetworkRepository) Get(
+func (r *NetworkRepository) GetByID(
 	ctx context.Context,
-	id string,
+	id int64,
 ) (network.Network, error) {
 	var n network.Network
 
@@ -54,6 +56,49 @@ func (r *NetworkRepository) Get(
 	if err != nil {
 		return network.Network{}, fmt.Errorf(
 			"get network: %w", err,
+		)
+	}
+
+	return n, nil
+}
+
+func (r *NetworkRepository) GetBySlug(
+	ctx context.Context,
+	slug string,
+) (network.Network, error) {
+	var n network.Network
+
+	err := r.pool.QueryRow(ctx, `
+        SELECT
+            id,
+            name,
+            family,
+            chain_id,
+            is_testnet,
+            required_confirmations,
+            enabled
+        FROM networks
+        WHERE slug = $1
+    `, slug).Scan(
+		&n.ID,
+		&n.Slug,
+		&n.Name,
+		&n.Family,
+		&n.ChainID,
+		&n.IsTestnet,
+		&n.RequiredConfirmations,
+		&n.Enabled,
+	)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return network.Network{}, fmt.Errorf(
+			"%w: %s", network.ErrUnknownNetwork, slug,
+		)
+	}
+
+	if err != nil {
+		return network.Network{}, fmt.Errorf(
+			"get asset by slug: %w", err,
 		)
 	}
 
