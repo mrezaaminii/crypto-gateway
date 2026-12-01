@@ -29,6 +29,7 @@ func (r *NetworkRepository) GetByID(
 	err := r.pool.QueryRow(ctx, `
         SELECT
             id,
+			slug,
             name,
             family,
             chain_id,
@@ -39,6 +40,7 @@ func (r *NetworkRepository) GetByID(
         WHERE id = $1
     `, id).Scan(
 		&n.ID,
+		&n.Slug,
 		&n.Name,
 		&n.Family,
 		&n.ChainID,
@@ -71,6 +73,7 @@ func (r *NetworkRepository) GetBySlug(
 	err := r.pool.QueryRow(ctx, `
         SELECT
             id,
+			slug,
             name,
             family,
             chain_id,
@@ -111,6 +114,7 @@ func (r *NetworkRepository) GetEnabled(
 	rows, err := r.pool.Query(ctx, `
         SELECT
             id,
+            slug,
             name,
             family,
             chain_id,
@@ -134,6 +138,7 @@ func (r *NetworkRepository) GetEnabled(
 
 		err := rows.Scan(
 			&n.ID,
+			&n.Slug,
 			&n.Name,
 			&n.Family,
 			&n.ChainID,
